@@ -102,6 +102,14 @@ fit_cfrnn <- function(data,
 
   # m will be used during the conformal calibration step.
 
+  # Check whether the required torch backend is installed
+  if (!torch::torch_is_installed()) {
+    stop(
+      "Torch backend is not installed. Please run torch::install_torch() and restart your R session.",
+      call. = FALSE
+    )
+  }
+
   # Convert training inputs to torch tensors
   X_tensor <- torch::torch_tensor(
     train_x,
