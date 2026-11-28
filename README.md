@@ -29,7 +29,18 @@ You can install the development version of conformalRNN from [GitHub](https://gi
 # install.packages("pak")
 pak::pak("SayheeK/conformalRNN")
 ```
+### Additional Dependencies
 
+conformalRNN uses the R torch package for neural network
+training. If the required torch backend libraries are not
+installed automatically, run:
+
+```r
+torch::install_torch()
+```
+
+Restart your R session after installation.
+A GPU is not required to use this package.
 ## Example
 
 This is a basic example which shows you how to solve a common problem:
