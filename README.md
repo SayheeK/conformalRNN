@@ -27,6 +27,7 @@ You can install the development version of conformalRNN from [GitHub](https://gi
 
 ``` r
 # install.packages("pak")
+Sys.setenv(TORCH_INSTALL = "1")
 pak::pak("SayheeK/conformalRNN")
 ```
 ### Additional Dependencies
