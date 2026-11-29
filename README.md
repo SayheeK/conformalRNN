@@ -42,6 +42,10 @@ torch::install_torch()
 
 Restart your R session after installation.
 A GPU is not required to use this package.
+
+The torch backend also requires compatible system libraries.
+On Apple Silicon Macs, the LibTorch 2.8.0 binary may require
+macOS 15 or later.
 ## Example
 
 This is a basic example which shows you how to solve a common problem:
