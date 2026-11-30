@@ -47,9 +47,6 @@ fit_cfrnn <- function(data,
                       seed = NULL) {
 
 
-  # Hyperparameter validation
-
-
   # Validate hyperparameters before model training
 
   if (!is.numeric(hidden_size) ||
@@ -171,8 +168,8 @@ fit_cfrnn <- function(data,
 
       batch_index <- indices[start:end]
 
-      x_batch <- X_tensor[batch_index, , ]
-      y_batch <- Y_tensor[batch_index, ]
+      x_batch <- X_tensor[batch_index, , drop = FALSE]
+      y_batch <- Y_tensor[batch_index, drop = FALSE]
 
       optimizer$zero_grad()
 
