@@ -27,7 +27,7 @@
 #' @export
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(1234)
 #' data <- matrix(rnorm(100 * 25), nrow = 100)
 #'
 #' fit <- fit_cfrnn(

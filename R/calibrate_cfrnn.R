@@ -21,7 +21,7 @@
 #' @export
 #'
 #' @examples
-#' \dontrun{
+#'
 #' set.seed(1234)
 #' data <- matrix(rnorm(250 * 25), nrow = 250)
 #'

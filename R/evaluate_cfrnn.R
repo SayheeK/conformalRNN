@@ -19,6 +19,13 @@
 #' @export
 #'
 #' @examples
+#' set.seed(1234)
+#' data <- matrix(rnorm(50 * 12), nrow = 50)
+#'
+#' fit <- fit_cfrnn(
+#'   data, H = 2, hidden_size = 4,
+#'   epochs = 2, seed = 123
+#' )
 evaluate_cfrnn <- function(intervals, actual) {
 
   # 1. Validate the prediction object

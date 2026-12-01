@@ -23,8 +23,8 @@
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' set.seed(123)
+#'
+#' set.seed(1234)
 #' data <- matrix(rnorm(250 * 25), nrow = 250)
 #'
 #' fit <- fit_cfrnn(data, H = 5, epochs = 2, seed = 123)
