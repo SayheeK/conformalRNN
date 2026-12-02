@@ -14,11 +14,6 @@ In particular, the method is intended for settings with multiple independent tim
 where the calibration and future series can reasonably be viewed as arising from the same underlying data-generating mechanism 
 and therefore exhibit comparable statistical characteristics.
 
-## Remaining Work 
-
-I plan to complete the remaining CF-RNN functions for calibration, prediction, and evaluation, finalize the Vanilla RNN implementation, 
-add unit tests with code coverage, and create a vignette demonstrating the complete workflow 
-using simulated time series data.
 
 
 ## Installation
@@ -46,12 +41,36 @@ A GPU is not required to use this package.
 The torch backend also requires compatible system libraries.
 On Apple Silicon Macs, the LibTorch 2.8.0 binary may require
 macOS 15 or later.
+
 ## Example
 
-This is a basic example which shows you how to solve a common problem:
+The following example demonstrates the complete
+CF-RNN workflow using simulated AR(1) time series.
 
-``` r
+```r
 library(conformalRNN)
-## basic example code
+
+# Generate simulated data
+set.seed(123)
+
+H <- 5
+data <- t(replicate(250, arima.sim(model = list(ar = 0.7), n = 25)))
+
+# Fit the RNN
+fit <- fit_cfrnn(data, H = H, epochs = 10, seed = 123)
+
+# Conformal calibration
+calibration <- calibrate_cfrnn(fit, alpha = 0.1)
+
+# Generate prediction intervals
+intervals <- predict_cfrnn(fit, fit$test_x, calibration)
+
+# Evaluate prediction performance
+metrics <- evaluate_cfrnn(intervals, fit$test_y)
+
+metrics$joint_coverage
+metrics$average_width
 ```
 
+For a more detailed example, see
+[simulation_example.R](examples/simulation_example.R).
