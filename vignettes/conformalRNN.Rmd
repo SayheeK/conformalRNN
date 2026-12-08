@@ -1,0 +1,161 @@
+---
+title: "Getting Started with conformalRNN"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting Started with conformalRNN}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(conformalRNN)
+```
+
+# Introduction
+
+The `conformalRNN` package constructs simultaneous
+prediction intervals for multi-horizon time series
+forecasting using a Vanilla RNN and split conformal
+prediction with Bonferroni correction.
+
+The package provides four main functions:
+
+- fit_cfrnn(): Split the data and train an RNN.
+- calibrate_cfrnn(): Compute conformal thresholds.
+- predict_cfrnn(): Generate prediction intervals.
+- evaluate_cfrnn(): Evaluate prediction interval performance.
+
+# 1. Data Preparation
+
+The input data must be a numeric matrix of dimension
+$l \times (T+H)$, where each row represents one time series,
+$T$ is the observed sequence length, and $H$ is the
+forecasting horizon.
+
+Here, we simulate 250 independent AR(1) time series.
+
+```{r simulate-data}
+set.seed(123)
+
+l <- 250
+T <- 20
+H <- 5
+
+data <- matrix(NA_real_, nrow = l, ncol = T + H)
+
+for (i in seq_len(l)) {
+  data[i, ] <- as.numeric(
+    arima.sim(model = list(ar = 0.7), n = T + H)
+  )
+}
+
+dim(data)
+```
+
+# 2. Model Fitting
+
+The data are divided into training, calibration, and
+test sets. Only the training set is used to train the RNN.
+
+```{r fitting}
+fit <- fit_cfrnn(
+  data = data,
+  H = H,
+  hidden_size = 16,
+  epochs = 10,
+  seed = 123
+)
+
+c(
+  Training = nrow(fit$train_x),
+  Calibration = nrow(fit$calib_x),
+  Test = nrow(fit$test_x)
+)
+```
+
+# 3. Conformal Calibration
+
+Horizon-specific conformal thresholds are computed using
+the calibration set. Here, the target joint coverage
+level is 90%.
+
+```{r calibration}
+calibration <- calibrate_cfrnn(fit, alpha = 0.1)
+
+calibration$q
+```
+
+# 4. Prediction
+
+The prediction input contains only the observed time points.
+The function returns point forecasts, lower bounds,
+and upper bounds.
+
+```{r prediction}
+intervals <- predict_cfrnn(
+  fit,
+  fit$test_x,
+  calibration
+)
+
+head(intervals$point)
+head(intervals$lower)
+head(intervals$upper)
+```
+
+# 5. Evaluation
+
+Prediction interval performance is evaluated using
+empirical joint coverage and average interval width.
+
+```{r evaluation}
+metrics <- evaluate_cfrnn(intervals, fit$test_y)
+
+c(
+  Target_Coverage = 1 - calibration$alpha,
+  Joint_Coverage = metrics$joint_coverage,
+  Average_Width = metrics$average_width
+)
+```
+
+Horizon-specific performance can also be obtained.
+
+```{r horizon-results}
+knitr::kable(
+  data.frame(
+    Horizon = seq_len(H),
+    Marginal_Coverage = metrics$marginal_coverage,
+    Average_Width = metrics$width_by_horizon
+  ),
+  digits = 3
+)
+```
+
+# Important Notes
+
+- The coverage guarantee requires exchangeability across
+  calibration and new time series, conditional on the
+  training data.
+- Temporal dependence within each time series is allowed.
+- The calibration sample size must satisfy
+
+$$
+m \geq \left\lceil H/\alpha \right\rceil - 1.
+$$
+
+- Users can change the target coverage level without
+  retraining the RNN, provided that the calibration
+  sample size is sufficient.
+
+# Reference
+
+Stankevičiūtė, K., Alaa, A. M., and van der Schaar, M.
+(2021). Conformal time-series forecasting.
+Advances in Neural Information Processing Systems, 34.
