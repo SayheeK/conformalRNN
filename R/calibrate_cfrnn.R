@@ -28,7 +28,7 @@
 #' fit <- fit_cfrnn(data, H = 5, epochs = 2, seed = 123)
 #' calibration <- calibrate_cfrnn(fit, alpha = 0.1)
 #' calibration$q
-#' }
+#'
 
 calibrate_cfrnn <- function(fit, alpha = 0.1) {
 

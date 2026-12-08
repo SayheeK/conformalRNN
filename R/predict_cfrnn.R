@@ -39,7 +39,7 @@
 #' intervals$point
 #' intervals$lower
 #' intervals$upper
-#' }
+#'
 
 predict_cfrnn <- function(fit, newdata, calibration) {
 

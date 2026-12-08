@@ -35,7 +35,7 @@
 #'   H = 5,
 #'   seed = 123
 #' )
-#' }
+#'
 fit_cfrnn <- function(data,
                       H,
                       ref_prop = 0.8,
